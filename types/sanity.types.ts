@@ -16,7 +16,7 @@ export declare const internalGroqTypeReferenceTo: unique symbol
 
 // Source: types/schema.json
 export type Embed = {
-  desktop?: string
+  desktop: string
   mobile?: string
 }
 
@@ -35,7 +35,7 @@ export type PageReference = {
 }
 
 export type Ref = {
-  type?: 'internal' | 'external' | 'file'
+  type: 'internal' | 'external' | 'file'
   internalRef?: HomeReference | PageReference
   externalRef?: string
   fileRef?: FileRef
@@ -77,7 +77,7 @@ export type FileRef = {
 
 export type Media = {
   _type: 'media'
-  type?: 'image' | 'video' | 'embed'
+  type: 'image' | 'video' | 'embed'
   image?: Picture
   video?: Video
   embed?: Embed
@@ -85,7 +85,7 @@ export type Media = {
 
 export type Video = {
   _type: 'video'
-  desktop?: {
+  desktop: {
     asset?: SanityFileAssetReference
     media?: unknown
     _type: 'file'
@@ -99,7 +99,7 @@ export type Video = {
 
 export type Picture = {
   _type: 'picture'
-  desktop?: {
+  desktop: {
     asset?: SanityImageAssetReference
     media?: unknown
     hotspot?: SanityImageHotspot
@@ -117,8 +117,8 @@ export type Picture = {
 
 export type Cta = {
   _type: 'cta'
-  label?: LocaleString
-  ref?: Ref
+  label: LocaleString
+  ref: Ref
 }
 
 export type LocaleSlug = {
@@ -179,6 +179,17 @@ export type LocaleString = {
   it?: string
 }
 
+export type Redirect = {
+  _id: string
+  _type: 'redirect'
+  _createdAt: string
+  _updatedAt: string
+  _rev: string
+  from: string
+  to: string
+  permanent?: boolean
+}
+
 export type Footer = {
   _id: string
   _type: 'footer'
@@ -199,8 +210,8 @@ export type Footer = {
     } & Cta
   >
   socials?: Array<{
-    label?: string
-    url?: string
+    label: string
+    url: string
     _type: 'socialLink'
     _key: string
   }>
@@ -208,18 +219,18 @@ export type Footer = {
 
 export type SanityImageCrop = {
   _type: 'sanity.imageCrop'
-  top?: number
-  bottom?: number
-  left?: number
-  right?: number
+  top: number
+  bottom: number
+  left: number
+  right: number
 }
 
 export type SanityImageHotspot = {
   _type: 'sanity.imageHotspot'
-  x?: number
-  y?: number
-  height?: number
-  width?: number
+  x: number
+  y: number
+  height: number
+  width: number
 }
 
 export type Header = {
@@ -271,7 +282,7 @@ export type Page = {
 
 export type Slug = {
   _type: 'slug'
-  current?: string
+  current: string
   source?: string
 }
 
@@ -322,9 +333,9 @@ export type SanityImagePalette = {
 
 export type SanityImageDimensions = {
   _type: 'sanity.imageDimensions'
-  height?: number
-  width?: number
-  aspectRatio?: number
+  height: number
+  width: number
+  aspectRatio: number
 }
 
 export type SanityImageMetadata = {
@@ -350,14 +361,14 @@ export type SanityFileAsset = {
   title?: string
   description?: string
   altText?: string
-  sha1hash?: string
-  extension?: string
-  mimeType?: string
-  size?: number
-  assetId?: string
+  sha1hash: string
+  extension: string
+  mimeType: string
+  size: number
+  assetId: string
   uploadId?: string
-  path?: string
-  url?: string
+  path: string
+  url: string
   source?: SanityAssetSourceData
 }
 
@@ -379,14 +390,14 @@ export type SanityImageAsset = {
   title?: string
   description?: string
   altText?: string
-  sha1hash?: string
-  extension?: string
-  mimeType?: string
-  size?: number
-  assetId?: string
+  sha1hash: string
+  extension: string
+  mimeType: string
+  size: number
+  assetId: string
   uploadId?: string
-  path?: string
-  url?: string
+  path: string
+  url: string
   metadata?: SanityImageMetadata
   source?: SanityAssetSourceData
 }
@@ -416,6 +427,7 @@ export type AllSanitySchemaTypes =
   | LocaleBlock
   | LocaleText
   | LocaleString
+  | Redirect
   | Footer
   | SanityImageCrop
   | SanityImageHotspot
@@ -463,9 +475,9 @@ export type HEADER_QUERY_RESULT = {
     _type: 'image'
   } | null
   navigation: Array<{
-    label: LocaleString | null
+    label: LocaleString
     ref: {
-      type: 'external' | 'file' | 'internal' | null
+      type: 'external' | 'file' | 'internal'
       internalRef:
         | {
             _id: string
@@ -491,18 +503,18 @@ export type HEADER_QUERY_RESULT = {
           title?: string
           description?: string
           altText?: string
-          sha1hash?: string
-          extension?: string
-          mimeType?: string
-          size?: number
-          assetId?: string
+          sha1hash: string
+          extension: string
+          mimeType: string
+          size: number
+          assetId: string
           uploadId?: string
-          path?: string
-          url?: string
+          path: string
+          url: string
           source?: SanityAssetSourceData
         } | null
       } | null
-    } | null
+    }
   }> | null
 } | null
 
@@ -521,9 +533,9 @@ export type FOOTER_QUERY_RESULT = {
   } | null
   companyInfo: LocaleText | null
   navigation: Array<{
-    label: LocaleString | null
+    label: LocaleString
     ref: {
-      type: 'external' | 'file' | 'internal' | null
+      type: 'external' | 'file' | 'internal'
       internalRef:
         | {
             _id: string
@@ -549,22 +561,22 @@ export type FOOTER_QUERY_RESULT = {
           title?: string
           description?: string
           altText?: string
-          sha1hash?: string
-          extension?: string
-          mimeType?: string
-          size?: number
-          assetId?: string
+          sha1hash: string
+          extension: string
+          mimeType: string
+          size: number
+          assetId: string
           uploadId?: string
-          path?: string
-          url?: string
+          path: string
+          url: string
           source?: SanityAssetSourceData
         } | null
       } | null
-    } | null
+    }
   }> | null
   socials: Array<{
-    label: string | null
-    url: string | null
+    label: string
+    url: string
   }> | null
 } | null
 
