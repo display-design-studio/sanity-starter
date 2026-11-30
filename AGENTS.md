@@ -34,7 +34,7 @@ This is a **Sanity Studio v6** project — a headless CMS configuration only (no
 - `utils/env.ts` — exports `projectId` and `dataset` from env vars
 
 ### Schema (`schemaTypes/`)
-- **Documents**: `home`, `page`, `header`, `footer` — `home`, `header`, `footer` are singletons (restricted to publish/discardChanges/restore actions only, no "create new" template)
+- **Documents**: `home`, `page`, `header`, `footer`, `redirect` — `home`, `header`, `footer` are singletons (restricted to publish/discardChanges/restore actions only, no "create new" template); `redirect` (`from`, `to`, `permanent`) keeps an old URL working after a slug change — the frontend answers 301/302
 - **Custom types**: locale variants (`localeString`, `localeText`, `localeBlock`, `localeSlug`), `cta`, `picture`, `video`, `media`, `seo`
 - All schemas use shared field groups from `utils/groups.ts` (Page, Content, SEO tabs)
 
@@ -44,12 +44,14 @@ This is a **Sanity Studio v6** project — a headless CMS configuration only (no
 - The `@sanity/language-filter` plugin filters locale fields in the Studio UI; fields whose enclosing type name starts with `locale` are filtered by selected language
 
 ### Studio Structure (`structure/`)
-Custom sidebar structure: **Site Navigation** (header + footer singletons), divider, **Home** singleton, **Pages** list. Defined in `structure/index.ts` and composed from individual files.
+Custom sidebar structure: **Site Navigation** (header + footer singletons), divider, **Home** singleton, **Pages** list, divider, **Redirects** list. Defined in `structure/index.ts` and composed from individual files.
 
 ### Presentation Tool (`presentation/resolve.ts`)
-Maps routes to document types for the visual editor:
-- `/` → `home` document
-- `/:slug` → `page` document matched by slug in the base language
+Maps routes to document types for the visual editor, for every language in `utils/localization.ts`
+(the base language has no URL prefix, the others use `/<id>`):
+- `/` and `/<id>` → `home` document
+- `/:slug` → `page` document matched by the base-language slug; `/<id>/:slug` → matched by that language's slug
+- a `page` lists one location per translated slug (e.g. `/about` and `/it/chi-siamo`)
 
 ### GROQ Queries (`queries/index.ts`)
 Typed queries using `defineQuery` from `groq`. The variable name determines the generated Result type name (e.g. `HOME_QUERY` → `HOME_QUERYResult` in `types/sanity.types.ts`). After adding or modifying queries, run `bun run typegen`.
