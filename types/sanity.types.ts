@@ -179,17 +179,6 @@ export type LocaleString = {
   it?: string
 }
 
-export type Redirect = {
-  _id: string
-  _type: 'redirect'
-  _createdAt: string
-  _updatedAt: string
-  _rev: string
-  from: string
-  to: string
-  permanent?: boolean
-}
-
 export type Footer = {
   _id: string
   _type: 'footer'
@@ -427,7 +416,6 @@ export type AllSanitySchemaTypes =
   | LocaleBlock
   | LocaleText
   | LocaleString
-  | Redirect
   | Footer
   | SanityImageCrop
   | SanityImageHotspot
