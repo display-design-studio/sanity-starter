@@ -20,21 +20,21 @@
     "sanity"
   ],
   "dependencies": {
-    "@sanity/icons": "^5.4.0",
+    "@sanity/icons": "^5.4.1",
     "@sanity/language-filter": "^5.0.25",
-    "@sanity/vision": "^6.26.0",
+    "@sanity/vision": "^6.28.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sanity": "^6.26.0",
-    "sanity-plugin-media": "^6.6.6",
+    "sanity": "^6.28.2",
+    "sanity-plugin-media": "^6.6.7",
     "styled-components": "^6.7.0"
   },
   "devDependencies": {
     "@sanity/eslint-config-studio": "^7.0.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "eslint": "^10.16.0",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "typescript": "^6.0.3"
   },
   "prettier": {
