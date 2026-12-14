@@ -10,11 +10,11 @@
     "build": "sanity build && bun run typegen",
     "deploy": "sanity deploy",
     "deploy-graphql": "sanity graphql deploy",
-    "typegen": "sanity schema extract --enforce-required-fields --force && sanity typegen generate",
+    "typegen": "sanity schema extract --enforce-required-fields --force && sanity typegen generate && eslint --fix --quiet types/sanity.types.ts",
     "typegen:watch": "sanity typegen generate --watch",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write ."
+    "format": "eslint . --fix"
   },
   "keywords": [
     "sanity"
@@ -31,16 +31,10 @@
   },
   "devDependencies": {
     "@sanity/eslint-config-studio": "^7.0.0",
+    "@stylistic/eslint-plugin": "^6.1.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "eslint": "^10.17.0",
-    "prettier": "^3.10.2",
     "typescript": "^6.0.3"
-  },
-  "prettier": {
-    "semi": false,
-    "printWidth": 100,
-    "bracketSpacing": false,
-    "singleQuote": true
   }
 }

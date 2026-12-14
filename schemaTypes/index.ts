@@ -1,10 +1,10 @@
-//Documents
+// Documents
 import {home} from './documents/home'
 import {page} from './documents/page'
 import {header} from './documents/header'
 import {footer} from './documents/footer'
 
-//Types
+// Types
 import {cta} from './custom-types/cta'
 import {localeString} from './custom-types/localeString'
 import {localeText} from './custom-types/localeText'
