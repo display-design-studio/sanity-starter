@@ -5,7 +5,7 @@ description: Rules for Sanity Functions — serverless event handlers that react
 
 # Sanity Functions
 
-Serverless event handlers hosted on Sanity's infrastructure, configured via **Blueprints** and triggered by document lifecycle events.
+Serverless event handlers hosted on Sanity's infrastructure, configured via **Blueprints** and triggered by document lifecycle events, Media Library events, content-availability (sync tag) events, a schedule, or a direct call from another function.
 
 > Always use `npx sanity@latest` so CLI and runtime versions stay current.
 
@@ -17,6 +17,8 @@ Serverless event handlers hosted on Sanity's infrastructure, configured via **Bl
 - Automate workflows (translation, tagging, cross-posting)
 - Sync content to external systems
 - Invoke Agent Actions in response to content events
+- Run recurring work on a schedule (cache expiry, digests, periodic sync)
+- Split a pipeline into small, separately-configured steps that call each other (PubSub + `invoke`)
 
 ## When NOT to use
 
@@ -80,7 +82,7 @@ npx sanity@latest functions add \
   --installer npm
 ```
 
-`--type` options: `document-create`, `document-update`, `document-delete`, `media-library-asset-create`, `media-library-asset-update`, `media-library-asset-delete`, `scheduled-function`, `sync-tag-invalidate`.
+`--type` options: `document-create`, `document-update`, `document-delete`, `media-library-asset-create`, `media-library-asset-update`, `media-library-asset-delete`, `scheduled-function`, `sync-tag-invalidate`, `pub-sub`.
 
 ### 3. Configure the Blueprint
 
@@ -126,9 +128,11 @@ export const handler = documentEventHandler<PostData>(async ({ context, event })
   })
 
   try {
-    await client.patch(data._id, {
-      setIfMissing: { firstPublished: new Date().toISOString() },
-    })
+    await client
+      .patch(data._id, {
+        setIfMissing: { firstPublished: new Date().toISOString() },
+      })
+      .commit()
     console.log(`Set firstPublished on ${data._id}`)
   } catch (error) {
     console.error('Failed to patch document:', error)
@@ -171,7 +175,7 @@ npx sanity@latest functions logs my-function --watch
 
 ## Handler Reference
 
-Every handler receives `{ context, event }`:
+Every handler receives `{ context, event }`. Sync tag invalidate handlers additionally receive `done`; scheduled handlers receive only `{ context }` — see `defineSyncTagInvalidateFunction` and `defineScheduledFunction` below. PubSub handlers receive whatever the calling function passed to `invoke`.
 
 ### `context`
 
@@ -196,6 +200,8 @@ Every handler receives `{ context, event }`:
   }
 }
 ```
+
+For sync tag invalidate functions, `event.data` is `{ syncTags: string[] }` instead. For PubSub functions, `event.data` is whatever the caller passed — no schema is enforced.
 
 When testing locally, `context.clientOptions` only has `projectId` and `apiHost`. Use `--dataset` and `--with-user-token` flags to supply the rest.
 
@@ -253,6 +259,238 @@ export default defineBlueprint({
   ],
 })
 ```
+
+### `defineSyncTagInvalidateFunction`
+
+Fires when updated content becomes available for querying — after a write has propagated to the query layer, not at mutation time. The event carries the **sync tags** affected by that update: the same tags the Live Content API returns alongside query results, so you can purge exactly the cached entries that went stale instead of guessing from document types.
+
+**Blueprint:**
+```typescript
+import { defineBlueprint, defineSyncTagInvalidateFunction } from '@sanity/blueprints'
+
+export default defineBlueprint({
+  resources: [
+    defineSyncTagInvalidateFunction({
+      name: 'invalidate-tags',
+      // Scope to one dataset so a shared blueprint doesn't fire against staging
+      event: { resource: { type: 'dataset', id: 'myProjectId.production' } },
+    }),
+  ],
+})
+```
+
+Scaffold with `npx sanity@latest functions add --name invalidate-tags --type sync-tag-invalidate`.
+
+There is no `on`, `filter`, or `projection` — the function fires for every batch of invalidated tags on the dataset. `event.resource` is the only scoping mechanism.
+
+**Handler** — uses `syncTagInvalidateEventHandler`, which passes a third argument, `done`:
+
+```typescript
+// functions/invalidate-tags/index.ts
+import { syncTagInvalidateEventHandler } from '@sanity/functions'
+
+export const handler = syncTagInvalidateEventHandler(async ({ context, event, done }) => {
+  const { syncTags } = event.data
+
+  if (!context.local) {
+    await fetch(process.env.CACHE_PURGE_URL!, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tags: syncTags }),
+    })
+  }
+
+  // Signals that invalidation finished. Clients waiting on the Live Content
+  // API block until this resolves — skip it and they never see the update.
+  await done(syncTags)
+})
+```
+
+**Rules:**
+
+- **Always call `done`.** It is the completion signal, not a convenience. Call it on the error path too, otherwise a failed purge stalls every subscribed client.
+- **One sync-tag-invalidate function per dataset.** Several of them on the same dataset race each other and produce unpredictable invalidation.
+- **Don't write content from this handler.** A mutation makes new content queryable, which fires the function again — an immediate loop that burns through rate limits.
+
+### `defineScheduledFunction`
+
+Runs on a clock instead of a content event — nightly cleanup, cache expiry, digest emails, periodic sync. No document triggers it, so there is no `event.data`.
+
+Scheduled functions are **organization-scoped**: they carry no project or dataset context. The Stack must be org-scoped (`blueprints init . --organization-id <id>`, or `blueprints promote` an existing project Stack), and any dataset access needs an explicit robot token — `context.clientOptions` will not supply `projectId` or `dataset` for you.
+
+**Blueprint:**
+```typescript
+import { defineBlueprint, defineScheduledFunction, defineRobotToken } from '@sanity/blueprints'
+
+export default defineBlueprint({
+  resources: [
+    defineRobotToken({
+      name: 'my-robot',
+      label: 'My Robot',
+      memberships: [
+        { resourceType: 'project', resourceId: 'abc123', roleNames: ['editor'] },
+      ],
+    }),
+    defineScheduledFunction({
+      name: 'expire-cache',
+      event: { expression: '0 0 * * *' },   // midnight daily
+      timezone: 'America/New_York',          // IANA identifier; defaults to UTC
+      robotToken: '$.resources.my-robot.token',
+    }),
+  ],
+})
+```
+
+Scaffold with `npx sanity@latest functions add --name expire-cache --type scheduled-function --language ts`.
+
+**Schedule options:**
+
+| Form | Example |
+|:---|:---|
+| CRON expression | `event: { expression: '0 0 * * *' }` — minute, hour, day-of-month, month, day-of-week |
+| Explicit fields | `event: { minute: '0', hour: '0', dayOfMonth: '*', month: '*', dayOfWeek: '*' }` |
+
+Omit `timezone` and the schedule runs in UTC. Cadence limits are plan-dependent — check the Functions pricing tier before scheduling anything minutely.
+
+**Handler** — uses `scheduledEventHandler` and receives only `{ context }`:
+
+```typescript
+// functions/expire-cache/index.ts
+import { scheduledEventHandler } from '@sanity/functions'
+import { createClient } from '@sanity/client'
+
+export const handler = scheduledEventHandler(async ({ context }) => {
+  // projectId and dataset are NOT in context here — set them explicitly
+  const client = createClient({
+    projectId: 'abc123',
+    dataset: 'production',
+    apiVersion: '2025-05-08',
+    token: context.clientOptions?.token,   // from the robotToken above
+  })
+
+  const stale = await client.fetch(
+    `*[_type == "cacheEntry" && expiresAt < now()]._id`,
+  )
+
+  if (!context.local && stale.length) {
+    await stale
+      .reduce((tx, id) => tx.delete(id), client.transaction())
+      .commit()
+  }
+
+  console.log(`Expired ${stale.length} entries`)
+})
+```
+
+Deploying an org-scoped Stack requires the organization admin role, the blueprint deployer role, or a token with `sanity.blueprints.deploy`. Test with `npx sanity@latest functions dev` — playground runs don't count against usage quotas.
+
+### `definePubSubFunction`
+
+A function with no trigger of its own — it runs only when another function calls it with `invoke`. Use it to break a pipeline into separately-configured steps instead of chaining them through document mutations.
+
+Before `invoke`, the only way for one function to reach another was to write a document and let the resulting change event fire the next function. That forced every step to be modeled as a mutation, even steps that had nothing to do with the document (posting to Slack, calling an external API). A PubSub function is called directly, so the intermediate write disappears.
+
+**Blueprint** — `name` is the only required option:
+```typescript
+import { defineBlueprint, definePubSubFunction } from '@sanity/blueprints'
+
+export default defineBlueprint({
+  resources: [
+    definePubSubFunction({ name: 'slack-post' }),
+  ],
+})
+```
+
+Scaffold with `npx sanity@latest functions add --name slack-post --type pub-sub --installer npm`.
+
+There is no `event` block — no `on`, `filter`, `projection`, or `resource`. The other `defineDocumentFunction` options (`memory`, `timeout`, `runtime`, `env`, `robotToken`) still apply, which is the point: each step gets its own resource budget and its own permissions.
+
+**Handler** — uses `pubSubEventHandler`:
+
+```typescript
+// functions/slack-post/index.ts
+import { pubSubEventHandler } from '@sanity/functions'
+
+export const handler = pubSubEventHandler(async ({ context, event }) => {
+  // event.data is whatever the caller passed — validate it, it is not typed
+  // or validated by the platform the way a document event is
+  const { text } = event.data
+
+  await fetch(process.env.SLACK_WEBHOOK_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+  })
+})
+```
+
+The callee can't tell it was invoked by another function rather than by a document event — it just receives the `context` and `event` it was handed.
+
+#### Calling it with `invoke`
+
+```typescript
+// functions/on-publish/index.ts
+import { documentEventHandler, invoke } from '@sanity/functions'
+
+export const handler = documentEventHandler(async ({ context, event }) => {
+  await invoke('slack-post', {
+    context,
+    event: { data: { text: `Published ${event.data.title}` } },
+  })
+})
+```
+
+`invoke(name, { context, event }, options?)` takes an optional third argument, `{ sync: boolean }`, defaulting to `false`.
+
+| | Async (default, `sync: false`) | Sync (`sync: true`) |
+|:---|:---|:---|
+| Waits for completion? | No — only for acceptance | Yes |
+| Returns the callee's response? | No | Yes |
+| Best for | Fan-out, chaining steps, privilege separation | Steps that genuinely can't proceed without the callee's result |
+| Use liberally? | Yes — this is the default pattern | No — reserve for what async can't do |
+
+**Async resolving means "accepted", not "done".** `invoke` throws if the request itself is rejected (bad function name, malformed payload), but a resolved promise says only that the invocation was queued.
+
+**❌ Incorrect — treating an async `invoke` as if it returned the callee's output:**
+```typescript
+const result = await invoke('slack-post', { context, event })
+if (result.ok) { /* never runs as expected — result is not the callee's return value */ }
+
+// Same mistake, sequenced: this read happens right after the invocation is
+// accepted, not after resize-image has resized anything.
+await invoke('resize-image', { context, event })
+const resized = await client.fetch(`*[_id == $id][0].resizedUrl`, { id: event.data._id })
+```
+
+**✅ Correct — fire-and-forget, catching only acceptance errors:**
+```typescript
+try {
+  await invoke('slack-post', { context, event: { data: event.data } })
+} catch (err) {
+  // Only failures to *accept* the invocation land here
+  console.error('Failed to trigger slack-post:', err)
+}
+```
+
+**✅ Correct — `sync: true` for a real dependency:**
+```typescript
+const response = await invoke(
+  'validate-content',
+  { context, event: { data: event.data } },
+  { sync: true },
+)
+
+if (!response.valid) return { skipped: true, reason: response.reason }
+
+await invoke('publish-content', { context, event: { data: event.data } })
+```
+
+**Rules:**
+
+- **Default to async.** `sync: true` ties up the caller's timeout and memory budget for as long as the callee runs, and serializes work that should be parallel. Reaching for it on most calls usually means the logic belongs in one function, not two.
+- **Never `sync: true` in a fan-out loop.** `await invoke(..., { sync: true })` inside a `for` loop runs batches one at a time and blocks the caller until the last one finishes — the opposite of what fan-out is for.
+- **Validate `event.data` in the callee.** Nothing between the two functions checks its shape.
+- **Recursion limits still apply.** A chain of invocations counts toward the same rate limits as event-triggered runs; two PubSub functions invoking each other loop just as fast as a self-triggering document function.
 
 ---
 
@@ -503,6 +741,40 @@ export const handler = documentEventHandler(async ({ context, event }) => {
   })
 })
 ```
+
+### Fan out to several PubSub functions on publish
+
+One document event, many independent side effects — each in its own function with its own timeout, memory, and permissions.
+
+**Blueprint:**
+```typescript
+export default defineBlueprint({
+  resources: [
+    defineDocumentFunction({
+      name: 'on-publish',
+      event: { on: ['create', 'update'], filter: "_type == 'post'" },
+    }),
+    definePubSubFunction({ name: 'post-to-bluesky' }),
+    definePubSubFunction({ name: 'post-to-linkedin' }),
+    definePubSubFunction({ name: 'post-to-mastodon' }),
+  ],
+})
+```
+
+**Handler:**
+```typescript
+import { documentEventHandler, invoke } from '@sanity/functions'
+
+export const handler = documentEventHandler(async ({ context, event }) => {
+  await Promise.all([
+    invoke('post-to-bluesky', { context, event }),
+    invoke('post-to-linkedin', { context, event }),
+    invoke('post-to-mastodon', { context, event }),
+  ])
+})
+```
+
+`Promise.all` here resolves once every invocation is *accepted* — not once every post is live. If one social API is slow, that slowness stays inside its own function instead of eating this handler's timeout.
 
 ### Scope to a specific dataset
 

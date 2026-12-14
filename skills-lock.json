@@ -1,41 +1,47 @@
 {
-  "version": 1,
   "skills": {
     "caveman": {
-      "source": "display-design-studio/skills",
-      "sourceType": "github",
+      "commit": "295d0f875008804ba0210d3651e33864d32668b7",
+      "computedHash": "b51af74aacdadbc3c2d6bb79f05db58dc521854b87f7ffabd48faf286a81ed31",
       "skillPath": "skills/caveman/SKILL.md",
-      "computedHash": "1902fa0b569912d0c05736d8d98a72097d9b82719aac88c0c1d03bb546f9176d"
+      "source": "display-design-studio/skills",
+      "sourceType": "github"
     },
     "content-experimentation-best-practices": {
+      "commit": "295d0f875008804ba0210d3651e33864d32668b7",
+      "computedHash": "7bdce53eb54950f5403c00931167c7fa0b33f0b4bd0eefc207d1043a36df626c",
+      "skillPath": "vendor/sanity-agent-toolkit/skills/content-experimentation-best-practices/SKILL.md",
       "source": "display-design-studio/skills",
-      "sourceType": "github",
-      "skillPath": "skills/content-experimentation-best-practices/SKILL.md",
-      "computedHash": "13357b87af0cf35ea8df33e9b47ffbe149825de93cfba9881f8a651bea347d92"
+      "sourceType": "github"
     },
     "content-modeling-best-practices": {
+      "commit": "295d0f875008804ba0210d3651e33864d32668b7",
+      "computedHash": "327f5f5e44e831a74b9541ed2dccb4df3d687f54c99de752c74e5cee9c406e7b",
+      "skillPath": "vendor/sanity-agent-toolkit/skills/content-modeling-best-practices/SKILL.md",
       "source": "display-design-studio/skills",
-      "sourceType": "github",
-      "skillPath": "skills/content-modeling-best-practices/SKILL.md",
-      "computedHash": "9f0c62274cf8ccf41dd32fc2f2629f4c9a8e5a920826f30c2eb226d7e796b031"
+      "sourceType": "github"
     },
     "sanity-best-practices": {
+      "commit": "295d0f875008804ba0210d3651e33864d32668b7",
+      "computedHash": "a07693266bf4683136b9446a315203a74ddd3245b33acb5ad31cd368b131c129",
+      "skillPath": "vendor/sanity-agent-toolkit/skills/sanity-best-practices/SKILL.md",
       "source": "display-design-studio/skills",
-      "sourceType": "github",
-      "skillPath": "skills/sanity-best-practices/SKILL.md",
-      "computedHash": "0d771d6e44b0812c28c9d8beeb9ab19bd6da15a0913df4e611ccea1baa23b6a8"
+      "sourceType": "github"
     },
     "sanity-schema-accelerator": {
-      "source": "display-design-studio/skills",
-      "sourceType": "github",
+      "commit": "295d0f875008804ba0210d3651e33864d32668b7",
+      "computedHash": "e88c78cfbd374ba7c7f83d72d0557bd71b75b2d7198c52a794a70efeca16e040",
       "skillPath": "skills/sanity-schema-accelerator/SKILL.md",
-      "computedHash": "765fd7ac3d8211996c710596109d7264816659f10780c55f51f66b5ce3eca722"
+      "source": "display-design-studio/skills",
+      "sourceType": "github"
     },
     "seo-aeo-best-practices": {
+      "commit": "295d0f875008804ba0210d3651e33864d32668b7",
+      "computedHash": "3dd0a23b819eb148b81ebc609dfe0827491018591afc0c35dc0401013300b5a1",
+      "skillPath": "vendor/sanity-agent-toolkit/skills/seo-aeo-best-practices/SKILL.md",
       "source": "display-design-studio/skills",
-      "sourceType": "github",
-      "skillPath": "skills/seo-aeo-best-practices/SKILL.md",
-      "computedHash": "edb99db85683ff99678fcb1bebc3a5653c3ea927eea9ee2534f19be86c7b8b81"
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
