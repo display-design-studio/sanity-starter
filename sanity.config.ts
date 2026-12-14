@@ -7,10 +7,10 @@ import {locations, mainDocuments} from './presentation/resolve'
 import {schemaTypes} from './schemaTypes'
 import {structure} from './structure/index'
 
-//Utils
+// Utils
 import {dataset, projectId} from './utils/env'
 
-//Plugins
+// Plugins
 import {languageFilter} from '@sanity/language-filter'
 import {media} from 'sanity-plugin-media'
 import {baseLanguage, supportedLanguages} from './utils/localization'

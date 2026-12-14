@@ -24,6 +24,7 @@ export default defineCliConfig({
     schema: 'types/schema.json',
     generates: 'types/sanity.types.ts',
     overloadClientMethods: true,
+    formatGeneratedCode: false, // formatted by ESLint (see the typegen script)
   },
   schemaExtraction: {
     enabled: true,

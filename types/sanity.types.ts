@@ -57,6 +57,7 @@ export type SanityImageAssetReference = {
 export type SeoImage = {
   asset?: SanityImageAssetReference
   media?: unknown // Unable to locate the referenced type "image.media" in schema
+
   hotspot?: SanityImageHotspot
   crop?: SanityImageCrop
   _type: 'image'
@@ -72,6 +73,7 @@ export type SanityFileAssetReference = {
 export type FileRef = {
   asset?: SanityFileAssetReference
   media?: unknown // Unable to locate the referenced type "fileRef.media" in schema
+
   _type: 'file'
 }
 
@@ -193,11 +195,9 @@ export type Footer = {
     _type: 'image'
   }
   companyInfo?: LocaleText
-  navigation?: Array<
-    {
-      _key: string
-    } & Cta
-  >
+  navigation?: Array<{
+    _key: string
+  } & Cta>
   socials?: Array<{
     label: string
     url: string
@@ -235,11 +235,9 @@ export type Header = {
     crop?: SanityImageCrop
     _type: 'image'
   }
-  navigation?: Array<
-    {
-      _key: string
-    } & Cta
-  >
+  navigation?: Array<{
+    _key: string
+  } & Cta>
 }
 
 export type Home = {
@@ -398,42 +396,7 @@ export type Geopoint = {
   alt?: number
 }
 
-export type AllSanitySchemaTypes =
-  | Embed
-  | HomeReference
-  | PageReference
-  | Ref
-  | Seo
-  | SanityImageAssetReference
-  | SeoImage
-  | SanityFileAssetReference
-  | FileRef
-  | Media
-  | Video
-  | Picture
-  | Cta
-  | LocaleSlug
-  | LocaleBlock
-  | LocaleText
-  | LocaleString
-  | Footer
-  | SanityImageCrop
-  | SanityImageHotspot
-  | Header
-  | Home
-  | Page
-  | Slug
-  | MediaFolderReference
-  | MediaFolder
-  | MediaTag
-  | SanityImagePaletteSwatch
-  | SanityImagePalette
-  | SanityImageDimensions
-  | SanityImageMetadata
-  | SanityFileAsset
-  | SanityAssetSourceData
-  | SanityImageAsset
-  | Geopoint
+export type AllSanitySchemaTypes = Embed | HomeReference | PageReference | Ref | Seo | SanityImageAssetReference | SeoImage | SanityFileAssetReference | FileRef | Media | Video | Picture | Cta | LocaleSlug | LocaleBlock | LocaleText | LocaleString | Footer | SanityImageCrop | SanityImageHotspot | Header | Home | Page | Slug | MediaFolderReference | MediaFolder | MediaTag | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageMetadata | SanityFileAsset | SanityAssetSourceData | SanityImageAsset | Geopoint
 
 // Source: queries/index.ts
 // Variable: HOME_QUERY
@@ -466,18 +429,15 @@ export type HEADER_QUERY_RESULT = {
     label: LocaleString
     ref: {
       type: 'external' | 'file' | 'internal'
-      internalRef:
-        | {
-            _id: string
-            _type: 'home'
-            slug: null
-          }
-        | {
-            _id: string
-            _type: 'page'
-            slug: LocaleSlug | null
-          }
-        | null
+      internalRef: {
+        _id: string
+        _type: 'home'
+        slug: null
+      } | {
+        _id: string
+        _type: 'page'
+        slug: LocaleSlug | null
+      } | null
       externalRef: string | null
       fileRef: {
         asset: {
@@ -524,18 +484,15 @@ export type FOOTER_QUERY_RESULT = {
     label: LocaleString
     ref: {
       type: 'external' | 'file' | 'internal'
-      internalRef:
-        | {
-            _id: string
-            _type: 'home'
-            slug: null
-          }
-        | {
-            _id: string
-            _type: 'page'
-            slug: LocaleSlug | null
-          }
-        | null
+      internalRef: {
+        _id: string
+        _type: 'home'
+        slug: null
+      } | {
+        _id: string
+        _type: 'page'
+        slug: LocaleSlug | null
+      } | null
       externalRef: string | null
       fileRef: {
         asset: {

@@ -19,7 +19,6 @@ export function createLocaleType(
         type,
         fieldset: lang.isDefault ? undefined : 'translations',
         ...(typeof fieldOptions === 'function' ? fieldOptions(lang) : (fieldOptions ?? {})),
-      } as any),
-    ),
+      } as any)),
   })
 }
