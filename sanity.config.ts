@@ -65,10 +65,6 @@ export default defineConfig({
         : input,
   },
 
-  scheduledPublishing: {
-    enabled: false,
-  },
-
   scheduledDrafts: {
     enabled: false,
   },

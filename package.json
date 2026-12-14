@@ -21,11 +21,11 @@
   ],
   "dependencies": {
     "@sanity/icons": "^5.4.1",
-    "@sanity/language-filter": "^5.0.25",
-    "@sanity/vision": "^6.28.2",
+    "@sanity/language-filter": "^6.0.1",
+    "@sanity/vision": "^7.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sanity": "^6.28.2",
+    "sanity": "^7.0.0",
     "sanity-plugin-media": "^7.1.1",
     "styled-components": "^6.7.0"
   },
